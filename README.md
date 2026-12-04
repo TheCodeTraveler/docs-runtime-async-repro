@@ -39,7 +39,7 @@ Versions: .NET SDK 11.0.100, runtime 11.0.0, Roslyn from the SDK, ubuntu-26.04 (
 
 CI: https://github.com/TheCodeTraveler/docs-runtime-async-repro/actions/runs/47261073150 (green = all 5 bug checks show the problem; control and fix checks are clean)
 
-Upstream issue: (to be filed)
+Upstream issue: https://github.com/dotnet/docs/issues/57110
 
 ## Root cause and suggested docs fix
 
