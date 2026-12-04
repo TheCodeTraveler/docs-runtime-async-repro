@@ -16,10 +16,10 @@ Needs .NET SDK 11.0.100 (pinned in `global.json`). Takes under a minute.
 |---|---|
 | `<UseRuntimeAsync>false</UseRuntimeAsync>` opts a project out ([runtime.md:81](https://github.com/dotnet/docs/blob/0660550fc6a75f5ab4ebee021dbd4dfae570d987/docs/core/whats-new/dotnet-11/runtime.md#L81)) | No effect. The method is still compiled as runtime async. The property exists only in dotnet/runtime's own build files. |
 | "Pooled methods opt out" ([runtime.md:137](https://github.com/dotnet/docs/blob/0660550fc6a75f5ab4ebee021dbd4dfae570d987/docs/core/whats-new/dotnet-11/runtime.md#L137)) | A user method with `[AsyncMethodBuilder(typeof(PoolingAsyncValueTaskMethodBuilder<>))]` is compiled as runtime async. Only the BCL opts its own pooled methods out, by hand ([dotnet/runtime#128943](https://github.com/dotnet/runtime/pull/128943); [dotnet/roslyn#84061](https://github.com/dotnet/roslyn/issues/84061) is open). |
-| Libraries "no longer contain compiler-generated state machines" ([runtime.md:73](https://github.com/dotnet/docs/blob/0660550fc6a75f5ab4ebee021dbd4dfae570d987/docs/core/whats-new/dotnet-11/runtime.md#L73)) | `Microsoft.NETCore.App` 11.0.0 still has 177 `[AsyncStateMachine]` and 114 `[AsyncIteratorStateMachine]` methods in 19 assemblies (osx-arm64, local; CI numbers replace these after the first run). Strongest evidence: whole assemblies with 0 runtime-async methods and only state machines, System.Text.Json (17 + 3), System.IO.Pipelines (11), System.Threading.Channels (2 + 1) and System.Linq.AsyncEnumerable (97 + 103). CoreLib's 3 might be hand-opted-out pooled methods, so they prove less. |
+| Libraries "no longer contain compiler-generated state machines" ([runtime.md:73](https://github.com/dotnet/docs/blob/0660550fc6a75f5ab4ebee021dbd4dfae570d987/docs/core/whats-new/dotnet-11/runtime.md#L73)) | `Microsoft.NETCore.App` 11.0.0 has 901 runtime-async methods but still 178 `[AsyncStateMachine]` and 114 `[AsyncIteratorStateMachine]` methods in 19 assemblies (linux-x64, CI). Strongest evidence: whole assemblies with 0 runtime-async methods and only state machines, System.Text.Json (17 + 3), System.IO.Pipelines (11), System.Threading.Channels (2 + 1) and System.Linq.AsyncEnumerable (97 + 103). CoreLib's 3 might be hand-opted-out pooled methods, so they prove less. |
 | CS9328: "Requires .NET 10+", fixed by upgrading the TargetFramework ([feature-version-errors.md:356](https://github.com/dotnet/docs/blob/0660550fc6a75f5ab4ebee021dbd4dfae570d987/docs/csharp/language-reference/compiler-messages/feature-version-errors.md#L356)) | CS9328 is reported only on net10.0 and net11.0 (net9.0 ignores the switch). Fix: remove `__arglist` or declare and apply `[RuntimeAsyncMethodGeneration(false)]` yourself (11.0.0 does not ship it in a public reference assembly; Roslyn matches it by name). The message text on the page ([:237](https://github.com/dotnet/docs/blob/0660550fc6a75f5ab4ebee021dbd4dfae570d987/docs/csharp/language-reference/compiler-messages/feature-version-errors.md#L237), [:340](https://github.com/dotnet/docs/blob/0660550fc6a75f5ab4ebee021dbd4dfae570d987/docs/csharp/language-reference/compiler-messages/feature-version-errors.md#L340)) also still has the old "currently" wording. |
 
-Versions: .NET SDK 11.0.100, runtime 11.0.0, Roslyn from the SDK, ubuntu-latest.
+Versions: .NET SDK 11.0.100, runtime 11.0.0, Roslyn from the SDK, ubuntu-26.04 (image 20261129.15.1).
 
 ## Legs
 
@@ -37,7 +37,7 @@ Versions: .NET SDK 11.0.100, runtime 11.0.0, Roslyn from the SDK, ubuntu-latest.
 | `fix-append-runtime-async-off` | fix | `$(Features);runtime-async=on` then `$(Features);runtime-async=off` is classic (last value wins) |
 | `fix-cs9328-opt-out-attribute` | fix | a self-declared (not shipped in 11.0.0) `[RuntimeAsyncMethodGeneration(false)]` removes CS9328 |
 
-CI: (run link added after the first run)
+CI: https://github.com/TheCodeTraveler/docs-runtime-async-repro/actions/runs/47261073150 (green = all 5 bug checks show the problem; control and fix checks are clean)
 
 Upstream issue: (to be filed)
 
