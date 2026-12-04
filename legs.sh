@@ -48,7 +48,7 @@ leg_arglist() {
   fi
 }
 
-# Scans a directory with src/BclCount and returns "<runtime-async> <state-machine> <iterator>" for one assembly.
+# Returns "<runtime-async> <state-machine> <iterator>" for one assembly.
 scan_row() { # <log> <assembly.dll>
   awk -F' [|] ' -v a="$2" '$1 == a { print $2, $3, $4 }' "$1"
 }
@@ -59,7 +59,7 @@ leg_bcl() { # leg kind
   [ -d "$shared" ] || { record bug-bcl-still-has-state-machines BUG 'scan the 11.0.0 shared framework' "runtime 11.0.0 not found" FAIL; return; }
   dotnet run --project src/BclCount -c Release -- "$shared" > results/bcl-shared-framework.log 2>&1
   local assembly missing=""
-  local observed=""
+  local observed="$(awk -F' [|] ' '$1 == "TOTAL" { print "TOTAL runtime-async=" $2 " stateMachines=" $3 " iterators=" $4 }' results/bcl-shared-framework.log); $(grep '^Assemblies that still contain' results/bcl-shared-framework.log); "
   for assembly in System.Private.CoreLib.dll System.Net.Http.dll System.Text.Json.dll; do
     read -r asyncCount stateMachines iterators <<< "$(scan_row results/bcl-shared-framework.log "$assembly")"
     observed+="$assembly async=$asyncCount stateMachines=$stateMachines iterators=$iterators; "
